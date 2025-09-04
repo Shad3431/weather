@@ -1,26 +1,32 @@
-import {useEffect, useState} from "react";
+import React, {useState} from 'react';
+import {api_key, base_url} from "../utils/constants.js";
+import Form from "./Form.jsx";
+import Weather from "./Weather.jsx";
 
+const Data = () => {
+    const [weatherInfo, setWeatherInfo] = useState({});
 
-import { baseUrl } from "../utils/BaseUrl.jsx";
-
-const Data = ({ city }) => {
-    const [weather, setWeather] = useState();
-
-    useEffect(() => {
-             fetch(`${baseUrl}/weather?q=${city}&appid=7ebeb2385d14395bc8c8ab81400ecc99`)
-            .then((res) => res.json())
-            .then((data) => {
-                setWeather(data);
-            });
-    }, );
-
+    const getWeather = async city => {
+        try {
+            const response = await fetch(`${base_url}?q=${city}&appid=${api_key}&units=metric`);
+            const data = await response.json();
+            setWeatherInfo({
+                city: data.name,
+                temp: data.main.temp,
+                pressure: data.main.pressure
+            })
+        } catch (e) {
+            console.log(e.message);
+        }
+    }
 
     return (
         <div>
-            <h2>{weather.weather}</h2>
-
+            <Form getWeather={getWeather}/>
+            <Weather weather={weatherInfo}/>
         </div>
     );
 };
+
 
 export default Data;
